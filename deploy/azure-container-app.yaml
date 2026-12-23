@@ -1,0 +1,41 @@
+# Sample Azure Container Apps deployment spec for rtl-agent-workbench.
+# Replace placeholder image registry and Azure OpenAI values before deploying.
+location: centralindia
+properties:
+  environmentId: /subscriptions/<SUBSCRIPTION_ID>/resourceGroups/<RG>/providers/Microsoft.App/managedEnvironments/<ENV>
+  configuration:
+    ingress:
+      external: true
+      targetPort: 8000
+      transport: auto
+    secrets:
+      - name: azure-openai-key
+        value: <REPLACE_WITH_KEY_VAULT_SECRET>
+  template:
+    containers:
+      - name: rtl-agent-workbench
+        image: <ACR_NAME>.azurecr.io/rtl-agent-workbench:latest
+        resources:
+          cpu: 1.0
+          memory: 2.0Gi
+        env:
+          - name: LLM_PROVIDER
+            value: azure_openai
+          - name: AZURE_OPENAI_ENDPOINT
+            value: https://<RESOURCE>.openai.azure.com
+          - name: AZURE_OPENAI_DEPLOYMENT
+            value: gpt-4o-mini
+          - name: AZURE_OPENAI_API_VERSION
+            value: "2024-10-21"
+          - name: AZURE_OPENAI_API_KEY
+            secretRef: azure-openai-key
+        probes:
+          - type: liveness
+            httpGet:
+              path: /api/v1/health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 30
+    scale:
+      minReplicas: 0
+      maxReplicas: 3

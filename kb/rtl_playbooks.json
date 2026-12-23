@@ -1,0 +1,114 @@
+[
+  {
+    "id": "PB-01",
+    "title": "Inferred Latch in Combinational always @* Block",
+    "category": "synthesis",
+    "keywords": "latch dlatch inferred always_comb always @* case if else default missing assignment",
+    "guidance": "Every output assigned in a combinational always block must receive a value along every branch. Assign default values at the top of the always @* block and add a default branch in case statements to eliminate $dlatch inference."
+  },
+  {
+    "id": "PB-02",
+    "title": "Blocking vs Non-Blocking Assignments in Sequential Logic",
+    "category": "simulation",
+    "keywords": "blocking non-blocking shift register pipeline always @(posedge clk) race condition",
+    "guidance": "Use non-blocking assignments (<=) for all registered state updates inside always @(posedge clk) blocks. Blocking assignments (=) cause stage-to-stage collapse in shift registers and simulation/synthesis ordering bugs."
+  },
+  {
+    "id": "PB-03",
+    "title": "Missing Synchronous Reset Branch",
+    "category": "simulation",
+    "keywords": "reset rst rst_n unknown x propagation counter initialization posedge clk",
+    "guidance": "Counters, pointers, and FSM state registers must initialize deterministically inside if (!rst_n) or if (rst) using non-blocking assignment. Omitting reset causes X propagation through downstream datapaths."
+  },
+  {
+    "id": "PB-04",
+    "title": "Arithmetic Bit-Width Truncation and Carry-Out Loss",
+    "category": "datapath",
+    "keywords": "adder width truncation carry overflow sum cout bit width assign",
+    "guidance": "Extend operands to the target output width before adding (for example {1'b0, a} + {1'b0, b} or declaring the sum wire with N+1 bits) so the carry bit is preserved instead of silently truncated."
+  },
+  {
+    "id": "PB-05",
+    "title": "Syntax Error Missing Semicolon or Delimiter",
+    "category": "syntax",
+    "keywords": "syntax error iverilog unexpected semicolon token endmodule missing",
+    "guidance": "Check the reported line and the immediately preceding line for missing semicolons, unbalanced parentheses, or stray commas in port lists and continuous assignments."
+  },
+  {
+    "id": "PB-06",
+    "title": "Rising-Edge Detector Polarity Error",
+    "category": "datapath",
+    "keywords": "edge detector rising pulse prev sig_d sig_q posedge strobe",
+    "guidance": "A single-cycle rising-edge pulse requires current sample high and delayed sample low: assign rise = sig_in & ~sig_d. Using sig_in & sig_d stays high across the whole plateau."
+  },
+  {
+    "id": "PB-07",
+    "title": "Priority Encoder Precedence Ordering",
+    "category": "control",
+    "keywords": "priority encoder msb lsb req grant if else-if order arbiter",
+    "guidance": "In an if / else-if priority encoder, check the highest-priority bit first (typically MSB req[3] down to req[0]). Checking LSB first inverts arbitration priority whenever multiple requests assert."
+  },
+  {
+    "id": "PB-08",
+    "title": "Synchronous FIFO Simultaneous Read and Write Count",
+    "category": "fifo",
+    "keywords": "fifo count simultaneous push pop wr_en rd_en full empty underflow overflow",
+    "guidance": "Handle the {do_wr, do_rd} == 2'b11 case explicitly by holding count unchanged. Separate independent if (do_wr) and if (do_rd) updates in sequential logic let the later statement overwrite the earlier one."
+  },
+  {
+    "id": "PB-09",
+    "title": "AXI-Stream TVALID Hold Under Backpressure",
+    "category": "protocol",
+    "keywords": "axi axis tvalid tready m_valid m_ready backpressure skid handshake drop",
+    "guidance": "Once m_valid asserts with m_ready == 0, both m_valid and m_data must remain unchanged until the beat completes. Gate updates to m_valid and m_data with (!m_valid || m_ready)."
+  },
+  {
+    "id": "PB-10",
+    "title": "FSM Sequence Detector State Transitions",
+    "category": "fsm",
+    "keywords": "fsm state machine sequence detector 101 overlap transition next_state",
+    "guidance": "Trace every (state, input) transition including overlapping prefixes. For a 101 detector, receiving 0 in S1 goes to S10, receiving 1 in S10 asserts detect and transitions to S1 so overlapping 10101 sequences still trigger."
+  },
+  {
+    "id": "PB-11",
+    "title": "Multiple Conflicting Drivers on Signal",
+    "category": "synthesis",
+    "keywords": "multiple drivers conflict yosys check undriven wire reg loop",
+    "guidance": "Drive each signal from a single always block or continuous assign. Reusing a module-scoped loop variable or assigning the same net from two procedural blocks creates conflicting drivers."
+  },
+  {
+    "id": "PB-12",
+    "title": "Clock Domain Crossing Synchronizer",
+    "category": "cdc",
+    "keywords": "cdc clock domain crossing metastability 2-ff synchronizer async fifo gray",
+    "guidance": "Pass single-bit control signals through a two-flip-flop synchronizer in the destination clock domain. For multi-bit counters across clocks, Gray-code pointers or use an asynchronous FIFO."
+  },
+  {
+    "id": "PB-13",
+    "title": "Signed vs Unsigned Comparison Mismatch",
+    "category": "datapath",
+    "keywords": "signed unsigned comparison negative mismatch $signed cast arithmetic",
+    "guidance": "In Verilog, mixing signed and unsigned operands in one expression forces the whole comparison to unsigned. Cast operands consistently with $signed() when checking negative thresholds."
+  },
+  {
+    "id": "PB-14",
+    "title": "Casez Don't-Care Ordering and X Propagation",
+    "category": "control",
+    "keywords": "casez casex wildcard priority order x propagation simulation",
+    "guidance": "Place more specific bit patterns before wildcard patterns in casez and include a default arm. Avoid casex because X values on inputs match don't-care bits silently during simulation."
+  },
+  {
+    "id": "PB-15",
+    "title": "Combinational Feedback Loop",
+    "category": "synthesis",
+    "keywords": "combinational loop cycle oscillation yosys check always @*",
+    "guidance": "Ensure no combinational signal depends directly or indirectly on itself without passing through a register. Break self-referential accumulation into an always @(posedge clk) block."
+  },
+  {
+    "id": "PB-16",
+    "title": "Block RAM Inference Blocked by Reset Loop",
+    "category": "synthesis",
+    "keywords": "bram ram inference memory reset loop flip-flops area yosys vivado",
+    "guidance": "Synchronous RAM arrays should omit reset clauses and use one read and one write port in always @(posedge clk). Keep valid bits in a separate flip-flop vector for single-cycle clear."
+  }
+]
